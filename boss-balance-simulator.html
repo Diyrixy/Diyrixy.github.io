@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ボスバランス調整シミュレーター</title>
+  <style>
+    :root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#29405e;--text:#edf6ff;--muted:#8ca4bd;--cyan:#35d7e6;--blue:#498eff;--pink:#ff668f;--gold:#ffc857;--green:#4ee29a;--shadow:0 14px 35px #02071180}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% -10%,#203a66 0,transparent 35%),linear-gradient(145deg,#07101d,#0b1628);color:var(--text);font-family:"Segoe UI","Noto Sans JP",sans-serif}
+    button,input{font:inherit}.app{width:min(1180px,calc(100% - 28px));margin:16px auto}
+    header{display:flex;align-items:center;gap:18px;justify-content:space-between;margin-bottom:12px}.brand{display:flex;align-items:center;gap:12px}.icon{font-size:30px;filter:drop-shadow(0 0 12px #ff668f66)}h1{font-size:clamp(19px,2.2vw,28px);margin:0;letter-spacing:.03em}.eyebrow{font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:.15em;margin-bottom:2px}.presets{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.preset{border:1px solid var(--line);background:#12233a;color:#bed0e4;padding:8px 12px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:700}.preset:hover,.preset.active{border-color:var(--cyan);color:#fff;background:#17334a}
+    main{display:grid;grid-template-columns:minmax(310px,.82fr) minmax(520px,1.4fr);gap:12px}.card{background:linear-gradient(150deg,#111f33eF,#0d192aef);border:1px solid #243b59;border-radius:16px;box-shadow:var(--shadow)}.controls{padding:18px}.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.section-title h2{font-size:14px;margin:0;letter-spacing:.08em}.pill{font-size:10px;color:var(--cyan);border:1px solid #2c7181;background:#102c38;padding:4px 8px;border-radius:99px}
+    .param{padding:13px 0;border-bottom:1px solid #20344d}.param:first-of-type{padding-top:2px}.param-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.label-wrap{display:flex;gap:9px;align-items:center}.picon{width:28px;height:28px;display:grid;place-items:center;background:#1a2e48;border-radius:8px}.param label{font-size:13px;font-weight:800}.sub{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:1px}.number{width:68px;background:#071321;color:white;border:1px solid #385474;border-radius:8px;padding:7px 7px;text-align:right;font-weight:800}.slider-row{display:grid;grid-template-columns:1fr 38px;gap:10px;align-items:center}.range{width:100%;accent-color:var(--cyan)}.cost-tag{font-size:11px;color:var(--muted);text-align:right}
+    .budget{margin:15px 0;background:#0a1727;border:1px solid #243a54;border-radius:12px;padding:12px}.budget-top{display:flex;justify-content:space-between;align-items:end}.budget strong{font-size:19px}.budget .remain{color:var(--green);font-size:12px;font-weight:800}.bar{height:8px;background:#203249;border-radius:99px;overflow:hidden;margin-top:9px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:inherit;transition:width .25s}.bar>i.over{background:linear-gradient(90deg,var(--gold),var(--pink))}.run{width:100%;border:0;border-radius:11px;padding:13px;color:#06111b;font-weight:900;letter-spacing:.04em;background:linear-gradient(90deg,#3bded4,#48a9ff);box-shadow:0 7px 20px #35d7e630;cursor:pointer}.run:active{transform:translateY(1px)}.hint{font-size:10px;color:var(--muted);line-height:1.55;margin:10px 2px 0;text-align:center}
+    .results{padding:15px;display:grid;grid-template-rows:auto auto 1fr;gap:11px}.result-head{display:flex;justify-content:space-between;align-items:center}.result-head h2{margin:0;font-size:14px}.trials{font-size:11px;color:var(--muted)}.status{display:grid;grid-template-columns:1.25fr repeat(3,.75fr);gap:8px}.metric{background:#0b1829;border:1px solid #223a56;border-radius:12px;padding:11px}.metric.main{background:linear-gradient(145deg,#102945,#111b2e);border-color:#2f6079}.metric-label{font-size:10px;color:var(--muted);font-weight:700;margin-bottom:5px}.winrate{font-size:31px;line-height:1;font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums}.metric-value{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}.delta{font-size:10px;margin-top:5px;color:var(--muted)}.delta.good{color:var(--green)}
+    .charts{display:grid;grid-template-columns:.68fr 1.32fr;gap:10px}.chart-card{background:#0a1727;border:1px solid #223852;border-radius:12px;padding:11px;min-width:0}.chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}.chart-head h3{font-size:11px;margin:0}.legend{font-size:9px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 3px 0 7px}.chart-wrap{height:166px;position:relative;min-height:166px;max-height:166px;overflow:hidden}.chart-wrap canvas{display:block;width:100%;height:100%}.lesson{display:flex;gap:8px;align-items:flex-start;background:#16243a;border-left:3px solid var(--gold);border-radius:8px;padding:8px 10px;font-size:10px;color:#b7c9da;line-height:1.45}.lesson b{color:var(--gold);white-space:nowrap}
+    .clear{display:none;position:fixed;inset:0;background:#030817c9;z-index:10;place-items:center;backdrop-filter:blur(5px)}.clear.show{display:grid}.clear-box{text-align:center;background:linear-gradient(145deg,#172b45,#0b1728);border:1px solid var(--gold);border-radius:20px;padding:28px 42px;box-shadow:0 0 60px #ffc85744;animation:pop .35s ease}.clear-box .big{font-size:50px}.clear-box h2{margin:4px 0;color:var(--gold)}.clear-box p{font-size:13px;color:#c4d2e0}.clear-box button{border:0;border-radius:9px;background:var(--gold);padding:10px 25px;font-weight:900;cursor:pointer}@keyframes pop{from{transform:scale(.7);opacity:0}}
+    @media(max-width:850px){.app{width:min(96%,640px)}header{align-items:flex-start;flex-direction:column}.presets{justify-content:flex-start}main{grid-template-columns:1fr}.status{grid-template-columns:1.2fr repeat(3,.8fr)}}
+    @media(max-width:560px){.status{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}.chart-wrap{height:160px}.winrate{font-size:27px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand"><div class="icon">🐉</div><div><div class="eyebrow">GAME × DATA SCIENCE</div><h1>ボスバランス調整シミュレーター</h1></div></div><div class="presets"><button class="preset" data-preset="initial">初期状態</button><button class="preset" data-preset="luck">🎲 運ゲー失敗例</button><button class="preset" data-preset="golden">✨ 黄金バランス例</button></div></header>
+  <main>
+    <section class="card controls">
+      <div class="section-title"><h2>⚙ ボスパラメータ</h2><span class="pill">微調整がカギ</span></div>
+      <div id="params"></div>
+      <div class="budget"><div class="budget-top"><div><div class="metric-label">使用コスト</div><strong><span id="used">0.0</span> / 100.0</strong></div><div class="remain" id="remain">残り 0.0</div></div><div class="bar"><i id="costbar"></i></div></div>
+      <button class="run" id="run">▶ 10,000回バトル実行！</button>
+      <p class="hint">スライダーを動かすと自動で再計算します。<br>目標：勝率 44.0〜46.0% ＋ コスト 95.0〜100.0</p>
+    </section>
+    <section class="card results">
+      <div class="result-head"><h2>📊 シミュレーション結果</h2><span class="trials" id="stamp">10,000 BATTLES</span></div>
+      <div class="status">
+        <div class="metric main"><div class="metric-label">勇者の勝率</div><div class="winrate" id="winrate">--.-%</div><div class="delta" id="delta">目標 45.0%</div></div>
+        <div class="metric"><div class="metric-label">平均ボス与ダメ</div><div class="metric-value" id="avg">---</div><div class="delta">1戦あたり</div></div>
+        <div class="metric"><div class="metric-label">ばらつき σ</div><div class="metric-value" id="sd">---</div><div class="delta">標準偏差</div></div>
+        <div class="metric"><div class="metric-label">平均決着</div><div class="metric-value" id="turnavg">--.-</div><div class="delta">ターン</div></div>
+      </div>
+      <div><div class="charts">
+        <div class="chart-card"><div class="chart-head"><h3>勝敗比率</h3><span class="legend"><i class="dot" style="background:#35d7e6"></i>勝利<i class="dot" style="background:#ff668f"></i>敗北</span></div><div class="chart-wrap"><canvas id="donut"></canvas></div></div>
+        <div class="chart-card"><div class="chart-head"><h3>決着ターン数の分布</h3><span class="legend">縦軸：バトル数</span></div><div class="chart-wrap"><canvas id="hist"></canvas></div></div>
+      </div><div class="lesson" id="lesson"><b>DATA NOTE</b><span>結果を計算しています…</span></div></div>
+    </section>
+  </main>
+</div>
+<div class="clear" id="clear"><div class="clear-box"><div class="big">🏆</div><h2>PERFECT BALANCE!</h2><p>勝率とコスト、両方の条件を達成しました！<br>分布も見て「楽しい45%」か確かめよう。</p><button id="close">分析を続ける</button></div></div>
+<script>
+const defs=[
+ {id:'atk',icon:'⚔️',label:'ボスの攻撃力',sub:'防御貫通ライン：42',min:25,max:60,step:.5,cost:'× 1.76'},
+ {id:'hp',icon:'❤',label:'ボスのHP',sub:'勇者の確殺ライン：72 / 78',min:45,max:100,step:.5,cost:'× 0.95'},
+ {id:'crit',icon:'✦',label:'ボスの会心率',sub:'会心ダメージ：2.4倍',min:0,max:40,step:.5,cost:'× 1.15'}];
+const presets={initial:{atk:35,hp:58,crit:10},luck:{atk:45,hp:65,crit:40},golden:{atk:44,hp:85,crit:22}};
+const params=document.querySelector('#params'); let values={...presets.initial}, timer, hasCleared=false;
+defs.forEach(d=>{params.insertAdjacentHTML('beforeend',`<div class="param"><div class="param-head"><div class="label-wrap"><span class="picon">${d.icon}</span><label for="${d.id}">${d.label}<span class="sub">${d.sub}</span></label></div><input class="number" id="${d.id}Num" type="number" min="${d.min}" max="${d.max}" step="${d.step}"></div><div class="slider-row"><input class="range" id="${d.id}" type="range" min="${d.min}" max="${d.max}" step="${d.step}"><span class="cost-tag">${d.cost}</span></div></div>`)});
+function clamp(v,d){return Math.max(d.min,Math.min(d.max,Math.round(v/d.step)*d.step))}
+defs.forEach(d=>{const r=document.getElementById(d.id),n=document.getElementById(d.id+'Num');r.addEventListener('input',()=>{values[d.id]=+r.value;n.value=r.value;schedule()});n.addEventListener('change',()=>{values[d.id]=clamp(+n.value||d.min,d);sync();schedule()})});
+function sync(){defs.forEach(d=>{document.getElementById(d.id).value=values[d.id];document.getElementById(d.id+'Num').value=values[d.id]});updateCost()}
+function cost(){return ((values.atk-25)*1.15+(values.hp-45)*.62+values.crit*.75)*1.53}
+function updateCost(){const c=cost(),left=100-c,bar=document.getElementById('costbar');document.getElementById('used').textContent=c.toFixed(1);document.getElementById('remain').textContent=left>=0?'残り '+left.toFixed(1):'超過 '+(-left).toFixed(1);document.getElementById('remain').style.color=left>=0?'var(--green)':'var(--pink)';bar.style.width=Math.min(100,c)+'%';bar.classList.toggle('over',c>100)}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function normal(rand){let u=0,v=0;while(!u)u=rand();while(!v)v=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function simulate(){
+ const A=values.atk,H=values.hp,C=values.crit/100,rand=rng(Math.round(A*10000+H*100+C*10000)),hist=Array(10).fill(0),damages=[];let wins=0,totalTurns=0;
+ for(let i=0;i<10000;i++){
+   let heroHp=112+(rand()<.18?8:0),bossHp=H*(.92+rand()*.16),turn=0,bossDamage=0;
+   while(heroHp>0&&bossHp>0&&turn<10){turn++;
+     let heroDmg=19+normal(rand)*3.2+(rand()<.12?10:0); if(bossHp<=24)heroDmg+=3; bossHp-=Math.max(6,heroDmg);
+     if(bossHp<=0)break;
+     let pierce=A>=42?1+(A-42)*.045:Math.max(.70,1-(42-A)*.025);let dmg=Math.max(3,(A-20)*pierce+normal(rand)*2.2);
+     if(rand()<C)dmg*=2.4;if(heroHp<=dmg*1.12&&rand()<.22)dmg*=1.18;heroHp-=dmg;bossDamage+=dmg;
+   }
+   if(bossHp<=0)wins++;totalTurns+=turn;hist[Math.min(9,turn-1)]++;damages.push(bossDamage);
+ }
+ const avg=damages.reduce((a,b)=>a+b,0)/10000,sd=Math.sqrt(damages.reduce((a,b)=>a+(b-avg)**2,0)/10000);
+ return{wins,rate:wins/100,avg,sd,turnAvg:totalTurns/10000,hist};
+}
+function schedule(){updateCost();clearTimeout(timer);timer=setTimeout(render,90)}
+function render(){const x=simulate(),diff=x.rate-45;document.getElementById('winrate').textContent=x.rate.toFixed(1)+'%';document.getElementById('avg').textContent=x.avg.toFixed(1);document.getElementById('sd').textContent=x.sd.toFixed(1);document.getElementById('turnavg').textContent=x.turnAvg.toFixed(1);const de=document.getElementById('delta');de.textContent=(Math.abs(diff)<.05?'目標ぴったり':`目標まで ${diff>0?'+':''}${diff.toFixed(1)} pt`);de.className='delta '+(Math.abs(diff)<=1?'good':'');drawDonut(x);drawHist(x.hist);updateLesson(x);document.getElementById('stamp').textContent='10,000 BATTLES • 更新 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});const ok=x.rate>=44&&x.rate<=46&&cost()>=95&&cost()<=100;if(ok&&!hasCleared){hasCleared=true;document.getElementById('clear').classList.add('show')}if(!ok)hasCleared=false}
+function canvas(id){const c=document.getElementById(id),r=c.parentElement.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.scale(d,d);return{g,w:r.width,h:r.height}}
+function drawDonut(x){const{g,w,h}=canvas('donut'),cx=w/2,cy=h/2-2,R=Math.min(w,h)*.35,rate=x.rate/100;g.lineWidth=16;g.lineCap='round';g.strokeStyle='#ff668f';g.beginPath();g.arc(cx,cy,R,-Math.PI/2,Math.PI*1.5);g.stroke();g.strokeStyle='#35d7e6';g.beginPath();g.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*rate);g.stroke();g.fillStyle='#edf6ff';g.font='800 20px Segoe UI';g.textAlign='center';g.fillText(x.rate.toFixed(1)+'%',cx,cy+5);g.fillStyle='#8ca4bd';g.font='10px Segoe UI';g.fillText('HERO WIN',cx,cy+20)}
+function drawHist(data){const{g,w,h}=canvas('hist'),pad={l:35,r:8,t:12,b:25},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b,max=Math.max(...data)*1.12;g.strokeStyle='#27405d';g.lineWidth=1;g.font='9px Segoe UI';g.fillStyle='#7690aa';g.textAlign='right';for(let i=0;i<4;i++){let y=pad.t+ch*i/3;g.beginPath();g.moveTo(pad.l,y);g.lineTo(w-pad.r,y);g.stroke();g.fillText(Math.round(max*(1-i/3)),pad.l-5,y+3)}let bw=cw/data.length*.58;data.forEach((v,i)=>{let x=pad.l+cw*(i+.5)/data.length-bw/2,bh=v/max*ch,y=pad.t+ch-bh;let grad=g.createLinearGradient(0,y,0,pad.t+ch);grad.addColorStop(0,'#35d7e6');grad.addColorStop(1,'#3577ce');g.fillStyle=grad;g.fillRect(x,y,bw,bh);g.fillStyle='#8ca4bd';g.textAlign='center';g.fillText(i+1,x+bw/2,h-8)});g.fillStyle='#8ca4bd';g.textAlign='right';g.fillText('ターン',w-5,h-8)}
+function updateLesson(x){let text;if(x.sd>65)text='勝率だけでなく、ダメージのばらつきにも注目！ σが大きいほど「運次第」の戦いです。';else if(x.hist[0]+x.hist[1]>4500)text='1〜2ターン決着が多め。勝率が目標内でも、遊ぶ側には理不尽に感じられるかもしれません。';else if(Math.abs(x.rate-45)<=1)text='勝率は目標圏内！ 次は決着ターンとσを見て、納得感のある戦いか考えてみよう。';else text=x.rate>46?'ボスが強すぎます。平均だけでなく、どのターンに敗北が集中しているかも手がかりです。':'勇者が勝ちすぎています。閾値をまたぐ小さな調整が大きく効くことがあります。';document.querySelector('#lesson span').textContent=text}
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{values={...presets[b.dataset.preset]};document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('active',x===b));sync();render()}));document.getElementById('run').addEventListener('click',render);document.getElementById('close').addEventListener('click',()=>document.getElementById('clear').classList.remove('show'));window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(render,120)});sync();render();
+</script>
+</body>
+</html>
